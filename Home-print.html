@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TITONET — Hola, Toni · Inicio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<script>try{var t=localStorage.getItem("titonet-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="stylesheet" href="styles.css"/>
+<link rel="stylesheet" href="home.css"/>
+
+<style>
+  /* ===== Ajustes para impresión / PDF ===== */
+  @page { size: A4 portrait; margin: 1cm; }
+
+  @media print {
+    html, body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    /* Chrome interactivo fuera del PDF */
+    .twk-panel,
+    .cookie-banner,
+    .search-bar,
+    .skip-link,
+    .nav-toggle,
+    .hd-user-actions .hd-icon-btn,
+    .hd-dot { display: none !important; }
+
+    /* Header estático, sin sticky ni sombras de scroll */
+    .site-header {
+      position: static !important;
+      box-shadow: none !important;
+      border-bottom: 1px solid var(--rule) !important;
+    }
+    .site-header .nav { gap: 18px !important; }
+
+    /* Sin animaciones ni transiciones */
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* Evitar cortes feos dentro de tarjetas y secciones */
+    .hl-article,
+    .hl-course,
+    .hl-book,
+    .hl-vip-strip,
+    .hl-welcome-inner { break-inside: avoid; }
+
+    .hl-section { break-inside: avoid-page; }
+    .hl-section-title { break-after: avoid; }
+  }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="home.jsx"></script>
+
+<script type="text/babel">
+  // Auto-print una vez montada la app, cargadas las fuentes y asentado el layout.
+  (function () {
+    function whenMounted(cb, tries = 0) {
+      const root = document.getElementById("root");
+      if (root && root.childElementCount > 0) return cb();
+      if (tries > 120) return cb();
+      setTimeout(() => whenMounted(cb, tries + 1), 100);
+    }
+    whenMounted(function () {
+      const fonts = (document.fonts && document.fonts.ready) || Promise.resolve();
+      fonts.then(function () {
+        setTimeout(function () { window.print(); }, 500);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TITONET — Entrevistas · Apariciones en medios y conversaciones en vídeo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<script>try{var t=localStorage.getItem("titonet-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="stylesheet" href="styles.css"/>
+<link rel="stylesheet" href="entrevistas.css"/>
+
+<style>
+  /* ===== Print-ready overrides ===== */
+  @media print {
+    @page { size: A4 portrait; margin: 1.2cm; }
+
+    html, body {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      background: var(--bg) !important;
+    }
+
+    /* Freeze any animations/transitions at their end state */
+    *, *::before, *::after {
+      animation-delay: -99s !important; animation-duration: .001s !important;
+      animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+      animation-play-state: running !important; transition-duration: 0s !important;
+    }
+
+    /* Hide interactive / non-print chrome */
+    .skip-link,
+    .cookie-banner, [class*="cookie"],
+    .tweaks-panel, [class*="tweaks"], [data-tweaks-root],
+    .iv-lightbox,
+    .ar-filters,
+    .iv-cta,
+    .iv-play,
+    .breadcrumbs { display: none !important; }
+
+    /* De-sticky the header so it doesn't repeat / overlap */
+    .site-header, header { position: static !important; }
+
+    /* Cards: keep each intact across page breaks */
+    .iv-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; transform: none !important; }
+    .iv-grid-wrap { padding-bottom: 0 !important; }
+
+    /* Force a clean 2-up grid that paginates nicely */
+    .iv-grid, [data-iv-cols="two"] .iv-grid, [data-iv-cols="three"] .iv-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 18px 16px !important;
+    }
+
+    /* Disable hover-driven scale on thumbs */
+    .iv-card:hover .iv-thumb-img { transform: none !important; }
+
+    main { padding-bottom: 0 !important; }
+  }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="entrevistas.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+  // Auto-print once React has rendered, fonts are ready, and thumbnails loaded.
+  (function () {
+    function waitForRender() {
+      return new Promise(function (resolve) {
+        var tries = 0;
+        (function check() {
+          var cards = document.querySelectorAll(".iv-card");
+          if (cards.length > 0 || tries > 60) return resolve();
+          tries++; setTimeout(check, 100);
+        })();
+      });
+    }
+    function waitForImages() {
+      var imgs = Array.from(document.querySelectorAll(".iv-thumb-img"));
+      return Promise.all(imgs.map(function (img) {
+        if (img.complete) return Promise.resolve();
+        return new Promise(function (res) {
+          img.addEventListener("load", res, { once: true });
+          img.addEventListener("error", res, { once: true });
+        });
+      }));
+    }
+    function go() {
+      waitForRender()
+        .then(function () { return (document.fonts && document.fonts.ready) || Promise.resolve(); })
+        .then(waitForImages)
+        .then(function () { setTimeout(function () { window.print(); }, 600); });
+    }
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go);
+  })();
+</script>
+</body>
+</html>
